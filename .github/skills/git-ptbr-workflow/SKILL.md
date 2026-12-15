@@ -1,18 +1,19 @@
 ---
 name: git-ptbr-workflow
 description: >-
-  Use automaticamente para qualquer tarefa Git neste workspace que envolva criar,
-  revisar, refatorar, reescrever, dividir ou reverter commits; selecionar commits por
-  hash, intervalo ou data; fetch ou pull; merge de main em outra branch; push; branches;
-  ou criação e atualização de pull requests ou merge requests, em qualquer hospedagem
-  Git. Gere mensagens Conventional Commits 1.0.0 com escopo obrigatório e descrição
-  em PT-BR terminada em ponto, sem trailers Co-authored-by. Antes de push em branch
-  diferente de main, integre a main remota por merge e peça aprovação explícita.
+  Use automaticamente para qualquer tarefa Git que envolva criar repositórios;
+  criar, revisar, refatorar, reescrever, dividir ou reverter commits;
+  selecionar commits por hash, intervalo ou data; fetch ou pull; merge de main em
+  outra branch; push; branches; ou criação e atualização de pull requests ou merge
+  requests, em qualquer hospedagem Git e sistema operacional. Gere mensagens
+  Conventional Commits 1.0.0 com escopo obrigatório e descrição em PT-BR terminada
+  em ponto, sem trailers Co-authored-by. Antes de push em branch diferente de main,
+  integre a main remota por merge e peça aprovação explícita.
 ---
 
 # Fluxo de commits e branches
 
-Esta skill aplica a política do usuário para este workspace, independentemente do provedor Git ou da interface web. Ela pode ser chamada com `/git-ptbr-workflow` e deve ser selecionada automaticamente em tarefas relacionadas a commits, revisão/refatoração de histórico, pulls, merges, pushes ou pull requests.
+Esta skill aplica a política do usuário em qualquer projeto, independentemente do provedor Git, da interface web ou do sistema operacional. Ela pode ser chamada com `/git-ptbr-workflow` e deve ser selecionada automaticamente em tarefas relacionadas a criação de repositórios, commits, revisão/refatoração de histórico, pulls, merges, pushes ou pull requests.
 
 ## Preparação e segurança
 
@@ -51,11 +52,26 @@ Use Conventional Commits 1.0.0, com escopo obrigatório:
 - Se a seleção envolver commits de merge, refs compartilhadas, branches protegidas ou alterações de conteúdo (por exemplo, dividir ou reorganizar commits), descreva o plano e peça confirmação antes de executar. Nunca use `--allow-unrelated-histories` sem autorização explícita.
 - Após a refatoração, confira os diffs finais, a árvore de trabalho, os pais dos commits, as mensagens e todas as refs afetadas. Para uma mera reescrita de mensagens, confirme que a árvore final de arquivos não mudou.
 
-## Provedor e interface
+## Provedor, interface e sistema operacional
 
 - A skill é agnóstica de UI: use Git e os remotes configurados como fonte de verdade; não presuma GitHub nem exija uma interface, CLI ou serviço específico.
 - Identifique o provedor pelos URLs dos remotes e use apenas ferramentas disponíveis para aquele provedor. Trate pull request, merge request e termos equivalentes de forma funcionalmente equivalente.
 - Respeite as regras de proteção, permissões e revisão do provedor. Não tente contorná-las por outra UI, API, credencial ou protocolo; se uma operação não estiver disponível, informe a limitação e peça a ação necessária ao usuário.
+- Também é agnóstica de sistema operacional: prefira comandos Git portáveis, caminhos relativos e as ferramentas de edição disponíveis. Não presuma PowerShell, Bash, um gerenciador de credenciais ou uma sintaxe de caminhos específica.
+
+## Criação de repositórios
+
+- Crie repositórios somente quando o usuário solicitar explicitamente a criação. A solicitação autoriza iniciar o processo, mas não autoriza presumir nome, visibilidade, permissões ou enviar conteúdo sem as aprovações abaixo.
+- Determine o provedor e o proprietário/namespace pelo pedido e pelo contexto. Se algum deles não estiver claro, pergunte. Use credenciais já configuradas sem exibi-las; nunca peça que o usuário cole tokens no chat nem os imprima em logs.
+- Confira se o repositório já existe no provedor e no namespace escolhidos. Se existir, não o sobrescreva nem altere: mostre o resultado e pergunte se o usuário quer usar outro nome ou modificar o repositório existente.
+- Antes da criação, pergunte os dados ausentes em uma única interação: nome do repositório, visibilidade suportada pelo provedor, conteúdo/skills iniciais, branch padrão e política de acesso. Sugira valores, mas não os escolha sem autorização.
+- Se o usuário pedir para copiar a estrutura de um repositório de referência, consulte as configurações reais desse repositório: branches e branch padrão, regras de proteção, permissões de push/review, bypasses, colaboradores e estratégias de merge. Não deduza as regras apenas pelo nome `protected` ou por convenções do provedor.
+- Apresente um resumo do plano antes de aplicar permissões: nome e visibilidade; branches `main` e `dev`; qual branch é protegida; exigência de PR/MR, revisões e resolução de threads; bloqueios de exclusão e force-push; papéis de proprietário, colaboradores e equipes; conteúdo inicial. Obtenha confirmação explícita desse plano, salvo quando o usuário já tiver aprovado exatamente os mesmos parâmetros.
+- Ao criar um repositório com o perfil desta skill, use `main` como branch padrão e protegida: atualizações via PR/MR, zero aprovações obrigatórias, resolução de threads obrigatória, exclusão e force-push bloqueados; o proprietário pode atualizar somente via PR/MR. Mantenha `dev` sem proteção. O proprietário é o único administrador e não se adicionam colaboradores por inferência.
+- Converta a política para o modelo de permissões e regras do provedor (por exemplo, branch protection, rulesets ou protected branches). Se alguma regra, como exigir PR/MR, bloquear force-push ou resolver threads, não tiver equivalente, explique a diferença e pergunte antes de enfraquecer a proteção.
+- Prepare os arquivos localmente, confira-os e mostre os caminhos incluídos e a mensagem inicial completa no padrão Conventional Commits antes de publicar. Aguarde aprovação explícita dessa mensagem e do push. Não faça bootstrap remoto oculto nem use um commit automático do provedor que viole o formato.
+- Quando a branch principal ainda não existir, inicialize-a com o conteúdo aprovado e crie `dev` a partir do mesmo histórico inicial. Aplique as proteções assim que as refs iniciais existirem; não contorne regras já ativas para inserir o bootstrap.
+- Só depois da aprovação publique as branches e configure as regras. Verifique a visibilidade, branch padrão, refs `main`/`dev`, proteção efetiva, permissões e SHA remoto. Se uma etapa falhar, informe exatamente o estado parcial; não apresente a criação como concluída.
 
 ## Pull, merge e atualização de branches
 
